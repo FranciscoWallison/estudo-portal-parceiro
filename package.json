@@ -1,0 +1,43 @@
+{
+  "name": "portal-parceiro",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "wrangler types && astro dev",
+    "build": "wrangler types && astro check && tsc -p sw && astro build && node scripts/build-sw.mjs",
+    "config:local": "node scripts/publicar-config.mjs",
+    "serve:local": "wrangler dev --config dist/server/wrangler.json --port 8788 --ip 127.0.0.1 --persist-to .wrangler/state --env-file .dev.vars",
+    "test:http": "bash scripts/spike-teste.sh",
+    "test:browser": "node scripts/spike-browser.mjs",
+    "test:growthbook": "node scripts/spike-growthbook.mjs",
+    "astro": "astro",
+    "config:remote": "node scripts/publicar-config.mjs --remote"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "14.3.1",
+    "@astrojs/react": "^6.0.5",
+    "@growthbook/growthbook": "^1.7.0",
+    "astro": "7.3.2",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "workbox-window": "^7.4.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "latest",
+    "@types/node": "^22.20.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.63.0",
+    "typescript": "^6.0.3",
+    "workbox-build": "^7.4.1",
+    "workbox-precaching": "^7.4.1",
+    "workbox-routing": "^7.4.1",
+    "workbox-strategies": "^7.4.1",
+    "wrangler": "4.132.0"
+  }
+}

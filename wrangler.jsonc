@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "portal-parceiro",
+  // Adapter 14 usa o @cloudflare/vite-plugin: `main` aponta para o entrypoint
+  // do adapter (não para dist/_worker.js, que era a forma do adapter 12), e os
+  // bindings ASSETS e SESSION (KV) são provisionados pelo próprio adapter.
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-09-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  // Snapshot de config: _ptr.json (ponteiro) -> config/v{n}.json (imutável).
+  // Armazenamento GRATUITO: Workers KV (o R2 não está ativado nesta conta).
+  // Para voltar ao R2, troque este bloco por:
+  //   "r2_buckets": [{ "binding": "CONFIG_R2", "bucket_name": "portal-parceiro-config" }]
+  // src/lib/config-store.ts escolhe o backend pelo binding presente.
+  "kv_namespaces": [
+    { "binding": "CONFIG_KV", "id": "17af65e1a7684fab9a75df54dbf925bb" }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Portal do Parceiro",
+  "short_name": "Parceiro",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#334155"
+}

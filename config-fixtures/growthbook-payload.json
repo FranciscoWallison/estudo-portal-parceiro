@@ -1,0 +1,36 @@
+{
+  "features": {
+    "ops.rel_novo_extrato": {
+      "defaultValue": false,
+      "rules": [
+        {
+          "id": "rollout-acme-25",
+          "condition": { "tenantId": { "$in": ["acme", "globo"] } },
+          "coverage": 0.25,
+          "hashAttribute": "id",
+          "hashVersion": 2,
+          "seed": "ops.rel_novo_extrato",
+          "force": true
+        }
+      ]
+    },
+    "exp.checkout_wizard": {
+      "defaultValue": "controle",
+      "rules": [
+        {
+          "id": "exp-checkout-wizard",
+          "key": "exp.checkout_wizard",
+          "variations": ["controle", "wizard"],
+          "weights": [0.5, 0.5],
+          "coverage": 1,
+          "hashAttribute": "id",
+          "hashVersion": 2,
+          "seed": "exp.checkout_wizard-2026-09",
+          "meta": [{ "key": "0" }, { "key": "1" }],
+          "phase": "0"
+        }
+      ]
+    },
+    "ops.kill_pagamentos": { "defaultValue": false }
+  }
+}

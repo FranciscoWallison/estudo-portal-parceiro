@@ -1,0 +1,23 @@
+---
+import { actions } from 'astro:actions';
+import Base from '../layouts/Base.astro';
+import { obterSnapshot } from '../lib/snapshot';
+
+const snap = await obterSnapshot(Astro.locals.cfContext);
+const usuarios = [...new Set(snap.config.memberships.map((m) => m.userId))];
+const resultado = Astro.getActionResult(actions.entrar);
+---
+<Base titulo="Entrar">
+  <header><h1>Entrar (login falso do spike)</h1></header>
+  {resultado?.error && <p class="erro" data-testid="erro">{resultado.error.message}</p>}
+  <ul>
+    {usuarios.map((u) => (
+      <li>
+        <form method="POST" action={actions.entrar}>
+          <input type="hidden" name="userId" value={u} />
+          <button type="submit" data-testid={`entrar-${u}`}>Entrar como {u}</button>
+        </form>
+      </li>
+    ))}
+  </ul>
+</Base>

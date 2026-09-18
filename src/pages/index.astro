@@ -1,0 +1,42 @@
+---
+import { actions } from 'astro:actions';
+import Base from '../layouts/Base.astro';
+import PainelTenant from '../components/PainelTenant.tsx';
+import { obterSnapshot, membershipsDoUsuario } from '../lib/snapshot';
+import { growthBookDoUsuario } from '../lib/growthbook';
+
+// A guarda do middleware garante user e tenant aqui.
+const { user, tenant, papeis, snapshotVersion } = Astro.locals;
+const snap = await obterSnapshot(Astro.locals.cfContext);
+const outras = membershipsDoUsuario(snap, user!.id).filter((m) => m.tenantId !== tenant!.id);
+const ultimoLogin = await Astro.session?.get('ultimoLogin');
+const gb = growthBookDoUsuario(snap, user!.id, tenant!.id);
+const variante = gb.getFeatureValue('exp.checkout_wizard', 'controle');
+const novoExtrato = gb.isOn('ops.rel_novo_extrato');
+---
+<Base titulo={tenant!.nome} cor={tenant!.corPrimaria}>
+  <header>
+    <h1 data-testid="tenant">{tenant!.nome}</h1>
+    <small>
+      usuário <code data-testid="usuario">{user!.id}</code> · snapshot <code data-testid="snapshot">v{snapshotVersion}</code>
+      · último login (KV, não crítico): <code>{ultimoLogin ?? '—'}</code>
+    </small>
+  </header>
+
+  <PainelTenant client:load tenantNome={tenant!.nome} corPrimaria={tenant!.corPrimaria} papeis={papeis ?? []} />
+
+  <p>GrowthBook (payload nativo do snapshot): <code data-testid="variante">exp.checkout_wizard = {variante}</code> ·
+    <code data-testid="rollout">ops.rel_novo_extrato = {String(novoExtrato)}</code></p>
+
+  <h2>Trocar organização</h2>
+  {outras.length === 0 && <p>Você só pertence a esta organização.</p>}
+  {outras.map((o) => (
+    <form method="POST" action={actions.trocarOrg}>
+      <input type="hidden" name="tenantId" value={o.tenantId} />
+      <button type="submit" data-testid={`trocar-${o.tenantId}`}>{o.tenant.nome}</button>
+    </form>
+  ))}
+
+  <h2>Sair</h2>
+  <form method="POST" action={actions.sair}><button type="submit" data-testid="sair">Sair</button></form>
+</Base>

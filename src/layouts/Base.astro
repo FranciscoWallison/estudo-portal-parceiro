@@ -1,0 +1,51 @@
+---
+interface Props {
+  titulo: string;
+  cor?: string;
+}
+const { titulo, cor = '#334155' } = Astro.props;
+---
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Um manifest só, do PRODUTO: com origem única, o app instalado não leva a marca do parceiro. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>{titulo} · portal-parceiro</title>
+    <style define:vars={{ cor }}>
+      body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 44rem; padding: 1.5rem 1rem; }
+      header { border-bottom: 4px solid var(--cor); margin-bottom: 1rem; padding-bottom: .5rem; }
+      form { display: inline; }
+      .erro { color: #b91c1c; }
+      code { background: #f1f5f9; padding: 0 .25rem; }
+      #aviso-versao { position: fixed; inset: auto 1rem 1rem; padding: .75rem 1rem; background: #0f172a; color: #fff; border-radius: 8px; }
+    </style>
+  </head>
+  <body>
+    <slot />
+    <div id="aviso-versao" hidden>
+      Nova versão disponível. <button type="button" id="atualizar" data-testid="atualizar">Atualizar agora</button>
+    </div>
+    <script>
+      import { Workbox } from 'workbox-window';
+
+      // registerType "prompt": a página NUNCA recarrega sozinha. O usuário pode estar com um
+      // formulário longo preenchido. O reload só acontece depois do clique, no evento
+      // `controlling` (quando o SW novo de fato assumiu), nunca no `activated`.
+      if ('serviceWorker' in navigator) {
+        const wb = new Workbox('/sw.js', { updateViaCache: 'none' });
+        const aviso = document.getElementById('aviso-versao')!;
+        wb.addEventListener('waiting', () => {
+          aviso.hidden = false;
+          document.getElementById('atualizar')!.addEventListener('click', () => {
+            wb.addEventListener('controlling', () => window.location.reload());
+            wb.messageSkipWaiting();
+          }, { once: true });
+        });
+        void wb.register();
+        // Checagem periódica: sem isso, PWA instalado aberto por dias nunca vê a correção.
+        setInterval(() => void wb.update(), 60 * 60 * 1000);
+      }
+    </script>
+  </body>
+</html>

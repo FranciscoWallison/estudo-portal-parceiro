@@ -1,0 +1,27 @@
+---
+import { actions } from 'astro:actions';
+import Base from '../layouts/Base.astro';
+import { obterSnapshot, membershipsDoUsuario } from '../lib/snapshot';
+
+const snap = await obterSnapshot(Astro.locals.cfContext);
+const orgs = membershipsDoUsuario(snap, Astro.locals.user!.id);
+const motivo = Astro.url.searchParams.get('motivo');
+const resultado = Astro.getActionResult(actions.trocarOrg);
+---
+<Base titulo="Organizações">
+  <header><h1>Escolha a organização</h1></header>
+  {motivo && <p class="erro" data-testid="motivo">Motivo: {motivo}</p>}
+  {resultado?.error && <p class="erro">{resultado.error.message}</p>}
+  <ul>
+    {orgs.map((o) => (
+      <li>
+        <form method="POST" action={actions.trocarOrg}>
+          <input type="hidden" name="tenantId" value={o.tenantId} />
+          <button type="submit" data-testid={`org-${o.tenantId}`}>{o.tenant.nome}</button>
+        </form>
+        ({o.papeis.join(', ')})
+      </li>
+    ))}
+  </ul>
+  {orgs.length === 0 && <p>Nenhuma organização ativa para você.</p>}
+</Base>

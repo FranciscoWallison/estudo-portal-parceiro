@@ -1,0 +1,8 @@
+# Copie para .dev.vars (que é ignorado pelo git) antes de rodar localmente.
+# Em produção: wrangler secret put TENANT_COOKIE_SECRET
+# Mínimo de 32 caracteres. Gere um com:
+#   node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+TENANT_COOKIE_SECRET=troque-por-um-valor-aleatorio-de-no-minimo-32-chars
+
+# Liga o endpoint de diagnóstico /spike/growthbook.json. Não definir em produção.
+SPIKE_DIAGNOSTICO=1
